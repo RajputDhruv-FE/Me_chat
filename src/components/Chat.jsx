@@ -141,7 +141,7 @@ function Chat() {
                     </div>
                 )}
 
-                <div className="bg-white rounded-xl shadow-sm h-[calc(100vh-12rem)] flex flex-col">
+                <div className="bg-white rounded-xl shadow-sm h-[calc(100vh-8rem)] flex flex-col my-6">
                     <div className="flex-1 p-4 md:p-6 overflow-y-auto">
                         {selectedUser ? (
                             messages.length > 0 ? (
