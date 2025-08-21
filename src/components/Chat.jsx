@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../features/authSlice';
 import UserlistSideBar from './UserlistSideBar';
-import { HiLogout, HiPaperAirplane, HiMenu } from 'react-icons/hi';
+import { HiLogout, HiPaperAirplane, HiArrowLeft } from 'react-icons/hi'; // Update import
 import { listenToMessages } from '../utils/Message/listenMessages';
 import { sendMessage } from '../utils/Message/sendMessage';
 
@@ -12,8 +12,10 @@ function Chat() {
     const [selectedUser, setSelectedUser] = useState(null);
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const currentUser = useSelector((state) => state.auth.user);
-     useEffect(() => {
+    
+    useEffect(() => {
           if (!currentUser?.uid || !selectedUser?.uid) return;
     const unsubscribe = listenToMessages(
       currentUser.uid,
@@ -22,6 +24,20 @@ function Chat() {
     );
     return () => unsubscribe();
   }, [currentUser?.uid, selectedUser?.uid]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < 768);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    useEffect(() => {
+        if (isMobile) {
+            setIsSidebarOpen(true);
+        }
+    }, [isMobile]);
 
     const handleSendMessage = (e) => {
         e.preventDefault();
@@ -60,46 +76,70 @@ function Chat() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            {/* Mobile Menu Button */}
-            <button 
-                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-blue-500 text-white"
-            >
-                <HiMenu className="w-6 h-6" />
-            </button>
+            {/* Mobile Header with Back and Logout */}
+            {isMobile && selectedUser && (
+                <div className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+                    <button 
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors flex items-center gap-2"
+                    >
+                        <HiArrowLeft className="w-6 h-6" />
+                    </button>
+                    <span className="font-semibold text-gray-800">
+                        {selectedUser.name}
+                    </span>
+                    <button
+                        onClick={() => dispatch(logout())}
+                        className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                    >
+                        <HiLogout className="w-6 h-6" />
+                    </button>
+                </div>
+            )}
 
-            {/* Sidebar with responsive visibility */}
-            <div className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
-                md:translate-x-0 transition-transform duration-300 ease-in-out md:relative fixed z-40`}>
+            {/* Modified sidebar visibility logic */}
+            <div className={`${isMobile ? (
+                selectedUser && !isSidebarOpen ? 'hidden' : 'block'
+            ) : 'block'}`}>
                 <UserlistSideBar 
                     isOpen={isSidebarOpen}
                     onClose={() => setIsSidebarOpen(false)}
-                    onSelectUser={setSelectedUser}
+                    onSelectUser={(user) => {
+                        setSelectedUser(user);
+                        if (isMobile) {
+                            setIsSidebarOpen(false);
+                        }
+                    }}
                     selectedUser={selectedUser}
                 />
             </div>
 
-            {/* Main Chat Area */}
-            <div className="md:ml-80 p-4 md:p-6 transition-all duration-300">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between 
-                    mb-6 bg-white p-4 md:p-6 rounded-xl shadow-sm">
-                    <div className="mb-4 md:mb-0">
-                        <h1 className="text-xl md:text-2xl font-bold text-gray-800">
-                            {selectedUser ? `Chat with ${selectedUser.name}` : `Welcome, ${currentUser?.name}!`}
-                        </h1>
-                        <p className="mt-1 text-gray-600">
-                            {selectedUser ? 'Start sending messages' : 'Select a user from the sidebar to start chatting'}
-                        </p>
+            {/* Modified chat area visibility */}
+            <div className={`${isMobile ? (
+                selectedUser ? 'block pt-16' : 'hidden'
+            ) : 'md:ml-80'} p-4 md:p-6 transition-all duration-300`}>
+                {/* Desktop header - only show on non-mobile */}
+                {!isMobile && (
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between 
+                        mb-6 bg-white p-4 md:p-6 rounded-xl shadow-sm">
+                        <div className="mb-4 md:mb-0">
+                            <h1 className="text-xl md:text-2xl font-bold text-gray-800">
+                                {selectedUser ? `Chat with ${selectedUser.name}` : `Welcome, ${currentUser?.name}!`}
+                            </h1>
+                            <p className="mt-1 text-gray-600">
+                                {selectedUser ? 'Start sending messages' : 'Select a user from the sidebar to start chatting'}
+                            </p>
+                        </div>
+                        <button
+                            onClick={() => dispatch(logout())}
+                            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500 text-white 
+                                hover:bg-red-600 transition-colors w-full md:w-auto justify-center"
+                        >
+                            <HiLogout className="w-5 h-5" />
+                            Logout
+                        </button>
                     </div>
-                    <button
-                        onClick={() => dispatch(logout())}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500 text-white 
-                            hover:bg-red-600 transition-colors w-full md:w-auto justify-center"
-                    >
-                        <HiLogout className="w-5 h-5" />
-                        Logout
-                    </button>
-                </div>
+                )}
 
                 <div className="bg-white rounded-xl shadow-sm h-[calc(100vh-12rem)] flex flex-col">
                     <div className="flex-1 p-4 md:p-6 overflow-y-auto">

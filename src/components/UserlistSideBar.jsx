@@ -25,13 +25,16 @@ function UserlistSideBar({ isOpen, onClose, onSelectUser, selectedUser }) {
 
     return (
         <>
-            <div 
-                className={`fixed inset-0 bg-black bg-opacity-50 z-20 transition-opacity duration-300 md:hidden
-                    ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-                onClick={onClose}
-            />
+            {/* Overlay only shows when sidebar is explicitly opened on mobile with active chat */}
+            {selectedUser && (
+                <div 
+                    className={`fixed inset-0 bg-black bg-opacity-50 z-20 transition-opacity duration-300 md:hidden
+                        ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                    onClick={onClose}
+                />
+            )}
 
-            <div className={`w-80 h-screen fixed left-0 top-0 bg-white border-r border-gray-200 
+            <div className={`w-full md:w-80 h-screen fixed left-0 top-0 bg-white border-r border-gray-200 
                 overflow-y-auto z-30 transition-transform duration-300
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}>
                 <div className="p-6 border-b border-gray-200">
